@@ -35,8 +35,8 @@ displayName="${mod_name}" #mandatory
 # A URL for the "homepage" for this mod, displayed in the mod UI
 displayURL="https://github.com/dzerotsu/LiveItems"
 
-# A file name (in the root of the mod JAR) containing a logo for display
-logoFile="liveitems.png"
+# A file name (in the root of the mod JAR) containing a square icon for display
+iconFile="liveitems.png"
 
 # A text field displayed in the mod UI
 #credits="" #optional

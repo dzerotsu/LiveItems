@@ -7,9 +7,11 @@ import java.util.function.DoubleConsumer;
 import java.util.function.DoubleFunction;
 import java.util.function.Function;
 
+import com.mojang.blaze3d.platform.InputConstants;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -29,14 +31,14 @@ final class Flat {
 
     private Flat() {}
 
-    static void box(GuiGraphics g, int x, int y, int w, int h, int fill, int border) {
+    static void box(GuiGraphicsExtractor g, int x, int y, int w, int h, int fill, int border) {
         g.fill(x + 1, y, x + w - 1, y + h, border);
         g.fill(x, y + 1, x + w, y + h - 1, border);
         g.fill(x + 1, y + 1, x + w - 1, y + h - 1, fill);
     }
 
-    private static void label(GuiGraphics g, AbstractWidget w, int color) {
-        w.renderScrollingStringOverContents(g.textRenderer(), Component.empty().append(w.getMessage()).withColor(color & 0xFFFFFF), 4);
+    private static void label(GuiGraphicsExtractor g, AbstractWidget w, int color) {
+        w.extractScrollingStringOverContents(g.textRenderer(), Component.empty().append(w.getMessage()).withColor(color & 0xFFFFFF), 4);
     }
 
     enum Style { NORMAL, ACCENT, DANGER, TAB }
@@ -51,7 +53,7 @@ final class Flat {
         }
 
         @Override
-        protected void renderContents(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        protected void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
             boolean hot = active && isHoveredOrFocused();
             int x = getX(), y = getY(), w = getWidth(), h = getHeight();
             if (style == Style.TAB) {
@@ -102,7 +104,7 @@ final class Flat {
 
         @Override
         public boolean mouseClicked(MouseButtonEvent click, boolean twice) {
-            if (click.button() != 1 || !active || !visible || !isMouseOver(click.x(), click.y())) return super.mouseClicked(click, twice);
+            if (click.button() != InputConstants.MOUSE_BUTTON_RIGHT || !active || !visible || !isMouseOver(click.x(), click.y())) return super.mouseClicked(click, twice);
             playDownSound(Minecraft.getInstance().getSoundManager());
             step(-1);
             return true;
@@ -138,7 +140,7 @@ final class Flat {
         }
 
         @Override
-        public void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        public void extractWidgetRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
             int x = getX(), y = getY(), w = getWidth(), h = getHeight(), knob = x + 1 + (int) Math.round(value * (w - 4));
             box(g, x, y, w, h, 0xFF1E1B2B, isHoveredOrFocused() ? ACCENT : LINE);
             g.fill(x + 1, y + 1, knob, y + h - 1, 0xFF443778);
@@ -176,7 +178,7 @@ final class Flat {
         }
 
         @Override
-        protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        protected void extractWidgetRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
             Font font = Minecraft.getInstance().font;
             int x = getX(), y = getY(), w = getWidth(), px = x + 5, py = y + 5, tx = px + PICTURE + 7;
             box(g, x, y, w, HEIGHT, isHovered() ? 0xFF2A2540 : 0xFF211D30, loaded ? ACCENT : LINE);
@@ -189,18 +191,18 @@ final class Flat {
                 g.pose().pushMatrix();
                 g.pose().translate(px + PICTURE / 2f, py + PICTURE / 2f);
                 g.pose().scale(2, 2);
-                g.drawString(font, letter, -font.width(letter) / 2, -4, 0xFFFFFFFF, false);
+                g.text(font, letter, -font.width(letter) / 2, -4, 0xFFFFFFFF, false);
                 g.pose().popMatrix();
             }
             line(g, font, getMessage(), tx, y + 6, x + w - 6, TEXT);
-            for (int i = 0; i < description.size(); i++) g.drawString(font, description.get(i), tx, y + 18 + i * 10, 0xFFBDB8D0, false);
+            for (int i = 0; i < description.size(); i++) g.text(font, description.get(i), tx, y + 18 + i * 10, 0xFFBDB8D0, false);
             line(g, font, footer, px, y + HEIGHT - 12, x + w - 84, DIM);
         }
 
-        private static void line(GuiGraphics g, Font font, Component text, int x, int y, int right, int color) {
+        private static void line(GuiGraphicsExtractor g, Font font, Component text, int x, int y, int right, int color) {
             String s = text.getString();
             if (font.width(s) > right - x) s = font.plainSubstrByWidth(s, right - x - font.width("...")) + "...";
-            g.drawString(font, s, x, y, color, false);
+            g.text(font, s, x, y, color, false);
         }
 
         @Override

@@ -6,11 +6,11 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import dev.liveitems.anim.Animator;
-import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.item.ItemStack;
 
-@Mixin(GameRenderer.class)
-abstract class GameRendererMixin {
+@Mixin(LocalPlayer.class)
+abstract class LocalPlayerMixin {
     @Inject(method = "displayItemActivation", at = @At("HEAD"))
     private void liveitems$activated(ItemStack stack, CallbackInfo ci) {
         Animator.totemActivated();

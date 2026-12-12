@@ -1,7 +1,7 @@
 {
   "required": true,
   "package": "dev.liveitems.mixin",
-  "compatibilityLevel": "JAVA_21",
-  "client": ["GameRendererMixin", "HumanoidModelMixin", "ItemModelResolverMixin", "ItemStackRenderStateMixin", "ScreenEffectRendererMixin"],
+  "compatibilityLevel": "JAVA_25",
+  "client": ["LocalPlayerMixin", "HumanoidModelMixin", "ItemModelResolverMixin", "ItemStackRenderStateMixin", "ScreenEffectRendererMixin"],
   "injectors": { "defaultRequire": 1 }
 }

@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-Клиентский мод для NeoForge 1.21.11: вместо предметов показывает анимированные 3D-модели (GLB) из своих паков.
+Клиентский мод для NeoForge 26.3: вместо предметов показывает анимированные 3D-модели (GLB) из своих паков.
 
 ## Установка
 1. `build/libs/liveitems-0.1.0.jar` положить в папку `mods`.
@@ -112,10 +112,10 @@ blender --background --python tools/pmx_to_glb.py -- tools/example.json
 - `tools/RestCheck.java`: проверяет, успокаивается ли ткань у лежащей фигурки (известная проблема: может трястись).
 - `tools/PhysicsCheck.java`: считает пересечения ткани, волос и тела и дрожь по всем анимациям.
 - `tools/example.json`: пример настроек конвертера (`tools/convert.ps1 tools/example.json`).
-- Инструментам нужны `gson-2.10.1.jar` и `joml-1.10.5.jar` из Maven Central в `tools/lib` и JDK 21 в `tools/jdk21`.
+- Инструментам нужны `gson-2.10.1.jar` и `joml-1.10.5.jar` из Maven Central в `tools/lib` и JDK 25 в `tools/jdk25`.
 - `tools/make_wisp.py`: создаёт «Огонька», встроенный профиль мода.
 - `tools/shots.ps1`: запускает игру и сам делает скриншоты в `run/screenshots`.
-- Сборка: `JAVA_HOME` = `tools/jdk21`, затем `gradlew build`.
+- Сборка: `JAVA_HOME` = `tools/jdk25`, затем `gradlew build`.
 
 ## Откуда приёмы физики волос и ткани
 - [KawaiiPhysics](https://github.com/pafuhana1213/KawaiiPhysics) (pafuhana1213, MIT): постоянные подшаги, плавное движение тела между ними, касание без остановки; для юбок порядок «движение, связи полос, столкновения, снова связи, длина».

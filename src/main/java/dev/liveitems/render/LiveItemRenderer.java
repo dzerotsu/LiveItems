@@ -51,7 +51,7 @@ public final class LiveItemRenderer {
         if (slot) {
             // pictures of items are kept between frames and only drawn again when this changes
             state.appendModelIdentityElement(def.id + "#" + def.model.number + "/" + LiveConfig.get().detail());
-            if (Minecraft.getInstance().screen instanceof LiveMenu) state.setAnimated(); // its place is being adjusted
+            if (Minecraft.getInstance().gui.screen() instanceof LiveMenu) state.setAnimated(); // its place is being adjusted
         }
         ((LiveState) state).liveitems$request(new LiveState.Request(def, context, owner == null ? null : owner.asLivingEntity()));
     }
@@ -91,7 +91,7 @@ public final class LiveItemRenderer {
         float mirror = left && isHand(context) ? -1 : 1;
         stackPose.pushPose();
         stackPose.translate(d.translation().x * mirror, d.translation().y, d.translation().z);
-        stackPose.mulPose(new Quaternionf().rotationXYZ(
+        stackPose.rotate(new Quaternionf().rotationXYZ(
                 d.rotation().x * Mth.DEG_TO_RAD, d.rotation().y * mirror * Mth.DEG_TO_RAD, d.rotation().z * mirror * Mth.DEG_TO_RAD));
         float scale = d.scale() * model.scale;
         stackPose.scale(scale, scale, scale);
@@ -106,10 +106,10 @@ public final class LiveItemRenderer {
             frame = Animator.still(def, model);
         } else if (holder != null && isHand(context) && !screen && !shadow) {
             Matrix4f m = stackPose.last().pose();
-            Camera view = Minecraft.getInstance().gameRenderer.getMainCamera();
+            Camera view = Minecraft.getInstance().gameRenderer.mainCamera();
             Vec3 camera = view.position();
             // the item may be given in world axes or (Iris, first person) in screen axes; going through the screen is right for both
-            m = new Matrix4f().rotation(view.rotation()).mul(RenderSystem.getModelViewMatrix()).mul(m);
+            m = new Matrix4f().rotation(view.rotation()).mul(RenderSystem.getModelViewMatrixCopy()).mul(m);
             // Only whole blocks may be dropped for precision; the difference between frames is what matters
             Vector3f origin = m.getTranslation(new Vector3f())
                     .add((float) (camera.x % 4096), (float) (camera.y % 4096), (float) (camera.z % 4096));

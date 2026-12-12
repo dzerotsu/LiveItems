@@ -1,8 +1,8 @@
 package dev.liveitems;
 
-import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.logging.LogUtils;
 
 import dev.liveitems.anim.Animator;
@@ -35,7 +35,7 @@ public final class LiveItems {
     public static final String ID = "liveitems";
     public static final Logger LOG = LogUtils.getLogger();
     private static final KeyMapping.Category KEYS = new KeyMapping.Category(Identifier.fromNamespaceAndPath(ID, "main"));
-    private static final KeyMapping MENU = new KeyMapping("key.liveitems.menu", GLFW.GLFW_KEY_H, KEYS);
+    private static final KeyMapping MENU = new KeyMapping("key.liveitems.menu", InputConstants.KEY_H, KEYS);
 
     public LiveItems(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.CLIENT, LiveConfig.SPEC);
@@ -50,12 +50,12 @@ public final class LiveItems {
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
             Animator.tick();
             Minecraft mc = Minecraft.getInstance();
-            if (!(mc.screen instanceof LiveMenu) || !mc.mouseHandler.isLeftPressed()) {
+            if (!(mc.gui.screen() instanceof LiveMenu) || !mc.mouseHandler.isLeftPressed()) {
                 PackLoader.tick(() -> {
-                    if (mc.screen instanceof LiveMenu menu) menu.save(); // profiles are read from disk again
+                    if (mc.gui.screen() instanceof LiveMenu menu) menu.save(); // profiles are read from disk again
                 });
             }
-            while (MENU.consumeClick()) if (mc.player != null && mc.screen == null) mc.setScreen(new LiveMenu());
+            while (MENU.consumeClick()) if (mc.player != null && mc.gui.screen() == null) mc.gui.setScreen(new LiveMenu());
         });
         NeoForge.EVENT_BUS.addListener((InputEvent.InteractionKeyMappingTriggered e) -> {
             if (e.isUseItem()) Animator.localUse(e.getHand());

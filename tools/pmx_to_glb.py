@@ -191,7 +191,7 @@ def simulate(first, last):
         evaluated = arm.evaluated_get(bpy.context.evaluated_depsgraph_get()).pose
         frames.append({pb.name: pb.matrix.copy() for pb in evaluated.bones})
     tools = os.path.dirname(os.path.abspath(__file__))
-    java = cfg.get("java", os.path.join(tools, "jdk21", "bin", "java"))
+    java = cfg.get("java", os.path.join(tools, "jdk25", "bin", "java"))
     classpath = os.pathsep.join((os.path.join(tools, "..", "build", "classes", "java", "main"), os.path.join(tools, "lib", "*")))
     return springs.bake(physics, arm, {"": frames}, java, classpath, round(60 / FPS))[""][first - 1:]
 

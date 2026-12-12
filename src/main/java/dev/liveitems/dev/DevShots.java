@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
+import com.mojang.blaze3d.platform.InputConstants;
+
 import dev.liveitems.LiveConfig;
 import dev.liveitems.LiveItems;
 import dev.liveitems.anim.Animator;
@@ -26,7 +28,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
@@ -37,7 +38,7 @@ import net.neoforged.neoforge.common.NeoForge;
 
 /** Development only (-Dliveitems.shots=true): creates a world, shows the item from every side, saves screenshots and quits. */
 public final class DevShots {
-    private static final MouseButtonInfo CLICK = new MouseButtonInfo(0, 0);
+    private static final MouseButtonInfo CLICK = new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0);
     private static final Map<Integer, Runnable> STEPS = new TreeMap<>();
     private static final boolean PLAY = Boolean.getBoolean("liveitems.play");
     private static boolean creating;
@@ -71,12 +72,15 @@ public final class DevShots {
                 command(c);
             }
         });
-        at(90, () -> LiveConfig.choose(LiveConfig.Preset.QUALITY));
+        at(90, () -> {
+            LiveConfig.choose(LiveConfig.Preset.QUALITY);
+            LiveItems.LOG.info("Improved transparency {}", mc.options.improvedTransparency().get());
+        });
         shot(120, "1_firstperson");
         at(122, () -> Animator.localUse(InteractionHand.MAIN_HAND));
         shot(165, "2_use");
         at(200, () -> {
-            mc.options.hideGui = true;
+            mc.gui.hud.toggle();
             mc.options.fov().set(40);
             mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
         });
@@ -86,7 +90,7 @@ public final class DevShots {
         for (int t = 291; t < 298; t++) at(t, () -> mc.player.setYRot(mc.player.getYRot() - 25));
         shot(299, "4_back_turning");
         at(310, () -> {
-            mc.options.hideGui = false;
+            mc.gui.hud.toggle();
             mc.options.fov().set(70);
             mc.options.setCameraType(CameraType.FIRST_PERSON);
         });
@@ -99,9 +103,9 @@ public final class DevShots {
         });
         shot(329, "5_down");
         at(330, () -> mc.player.setXRot(5));
-        at(331, () -> mc.setScreen(new LiveMenu()));
+        at(331, () -> mc.gui.setScreen(new LiveMenu()));
         shot(345, "6_menu_packs");
-        at(346, () -> mc.screen.mouseScrolled(20, 100, 0, -20));
+        at(346, () -> mc.gui.screen().mouseScrolled(20, 100, 0, -20));
         shot(352, "6_menu_packs_scrolled");
         at(353, () -> press("liveitems.unload"));
         at(380, () -> LiveItems.LOG.info("UNLOADED {} bytes {} model {}", Packs.isLoaded("genshin"), PackLoader.bytes(), model()));
@@ -122,12 +126,12 @@ public final class DevShots {
         int tick = 580;
         for (String name : new String[] {"emotes", "place", "quality"}) {
             int index = List.of("profiles", "emotes", "place", "quality").indexOf(name);
-            at(tick, () -> ((Button) mc.screen.children().get(index)).onPress(CLICK));
+            at(tick, () -> ((Button) mc.gui.screen().children().get(index)).onPress(CLICK));
             shot(tick + 12, "7_menu_" + name);
             tick += 14;
         }
         at(tick, () -> {
-            for (var child : List.copyOf(mc.screen.children())) {
+            for (var child : List.copyOf(mc.gui.screen().children())) {
                 if (!(child instanceof net.minecraft.client.gui.components.AbstractSliderButton s) || !s.getMessage().getString().contains(
                         net.minecraft.network.chat.Component.translatable("liveitems.tone.color").getString())) continue;
                 s.mouseClicked(new MouseButtonEvent(s.getX() + s.getWidth() * 0.95, s.getY() + 5, CLICK), false);
@@ -144,7 +148,7 @@ public final class DevShots {
         tick += 52;
         for (LiveConfig.Preset p : LiveConfig.Preset.values()) {
             at(tick, () -> {
-                mc.setScreen(null);
+                mc.gui.setScreen(null);
                 LiveConfig.choose(p);
             });
             at(tick + 80, () -> LiveItems.LOG.info("COST {}: pose {} + springs {} + skin {} + draw {} us, {} fps", p, Math.round(Animator.poseMicros),
@@ -191,7 +195,7 @@ public final class DevShots {
             Profiles.switchOn(Profiles.of(Items.STICK).getFirst(), true);
             PackLoader.reload();
         });
-        at(make + 30, () -> mc.setScreen(new LiveMenu()));
+        at(make + 30, () -> mc.gui.setScreen(new LiveMenu()));
         at(make + 31, () -> press("liveitems.tab.profiles"));
         at(make + 32, () -> press("liveitems.for_item"));
         shot(make + 40, "b_example_item");
@@ -201,48 +205,48 @@ public final class DevShots {
         });
         at(make + 42, () -> press("liveitems.packs"));
         shot(make + 50, "b_errors");
-        at(make + 51, () -> mc.screen.mouseScrolled(20, 100, 0, -60));
+        at(make + 51, () -> mc.gui.screen().mouseScrolled(20, 100, 0, -60));
         shot(make + 58, "b_packs_end");
         at(make + 59, () -> {
-            mc.setScreen(null);
+            mc.gui.setScreen(null);
             command("item replace entity @s weapon.mainhand with minecraft:blaze_rod");
         });
-        at(make + 75, () -> mc.setScreen(new LiveMenu()));
+        at(make + 75, () -> mc.gui.setScreen(new LiveMenu()));
         at(make + 76, () -> press("liveitems.tab.profiles"));
         at(make + 77, () -> press("liveitems.for_item"));
-        at(make + 80, () -> mc.screen.mouseScrolled(20, 100, 0, -60));
+        at(make + 80, () -> mc.gui.screen().mouseScrolled(20, 100, 0, -60));
         shot(make + 88, "b_auto");
         at(make + 90, () -> press("liveitems.physics"));
         at(make + 110, () -> {
             LiveDef d = Profiles.active(Items.BLAZE_ROD);
             LiveItems.LOG.info("NEXT MODE {} {} physics {} problems {}", d.id, d.physics, d.model.physics != null, d.model.problems);
-            mc.setScreen(null);
+            mc.gui.setScreen(null);
         });
         for (int t = make + 120; t < make + 127; t++) at(t, () -> mc.player.setYRot(mc.player.getYRot() + 25));
         shot(make + 126, "b_auto_turning");
         at(make + 130, () -> {
             command("kill @e[type=item]");
             command("item replace entity @s weapon.mainhand with minecraft:totem_of_undying");
-            mc.setScreen(new LiveMenu());
+            mc.gui.setScreen(new LiveMenu());
             press("liveitems.packs");
         });
         at(make + 150, () -> LiveItems.LOG.info("IN VIEW bytes {}", PackLoader.bytes()));
         for (int i = 0; i < 2; i++) {
             String name = i == 0 ? "Аяка" : "Шилонен";
-            at(make + 151 + i * 30, () -> mc.screen.children().stream().filter(c -> c instanceof Button b && b.getMessage().getString().equals(name))
+            at(make + 151 + i * 30, () -> mc.gui.screen().children().stream().filter(c -> c instanceof Button b && b.getMessage().getString().equals(name))
                     .findFirst().ifPresentOrElse(c -> ((Button) c).onPress(CLICK), () -> LiveItems.LOG.error("No button {}", name)));
             at(make + 175 + i * 30, () -> LiveItems.LOG.info("SWITCHED {} bytes {}", model(), PackLoader.bytes()));
             shot(make + 176 + i * 30, "c_choice_" + i);
         }
         at(make + 215, () -> {
-            mc.setScreen(null);
+            mc.gui.setScreen(null);
             command("clear @s");
         });
         at(make + 900, () -> LiveItems.LOG.info("NOT SEEN bytes {}", PackLoader.bytes()));
         at(make + 901, () -> command("give @s minecraft:totem_of_undying"));
         at(make + 940, () -> LiveItems.LOG.info("SEEN AGAIN {} bytes {}", model(), PackLoader.bytes()));
         shot(make + 941, "c_again");
-        at(make + 943, () -> mc.gameRenderer.displayItemActivation(new net.minecraft.world.item.ItemStack(Items.TOTEM_OF_UNDYING)));
+        at(make + 943, () -> mc.player.displayItemActivation(new net.minecraft.world.item.ItemStack(Items.TOTEM_OF_UNDYING)));
         shot(make + 960, "d_totem");
         at(make + 965, mc::stop);
     }
@@ -255,7 +259,7 @@ public final class DevShots {
     /** Presses the first button with this text. */
     private static void press(String key) {
         String text = net.minecraft.network.chat.Component.translatable(key).getString();
-        for (var child : Minecraft.getInstance().screen.children()) {
+        for (var child : Minecraft.getInstance().gui.screen().children()) {
             if (child instanceof Button b && b.active && (b.getMessage().getString().equals(text) || b.getMessage().getString().startsWith(text + ":"))) {
                 b.onPress(CLICK);
                 return;
@@ -272,7 +276,7 @@ public final class DevShots {
         at(tick, () -> {
             Minecraft mc = Minecraft.getInstance();
             LiveItems.LOG.info("SHOT {} at {} fps", name, mc.getFps());
-            Screenshot.grab(mc.gameDirectory, name + ".png", mc.getMainRenderTarget(), 1, m -> {});
+            Screenshot.grab(mc.gameDirectory, name + ".png", mc.gameRenderer.mainRenderTarget(), 1, m -> {});
         });
     }
 
@@ -283,12 +287,12 @@ public final class DevShots {
     private static void tick() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) {
-            if (!creating && mc.screen instanceof TitleScreen && mc.getOverlay() == null) {
+            if (!creating && mc.gui.screen() instanceof TitleScreen && mc.gui.overlay() == null) {
                 creating = true;
                 mc.options.pauseOnLostFocus = false;
                 mc.options.getSoundSourceOptionInstance(SoundSource.MASTER).set(PLAY ? 0.4 : 0.0);
-                LevelSettings settings = new LevelSettings("liveitems_dev", GameType.CREATIVE, false, Difficulty.PEACEFUL, true,
-                        new GameRules(WorldDataConfiguration.DEFAULT.enabledFeatures()), WorldDataConfiguration.DEFAULT);
+                LevelSettings settings = new LevelSettings("liveitems_dev", GameType.CREATIVE,
+                        new LevelSettings.DifficultySettings(Difficulty.PEACEFUL, false, false), true, WorldDataConfiguration.DEFAULT);
                 if (PLAY && mc.getLevelSource().levelExists("liveitems_dev")) {
                     STEPS.clear();
                     mc.createWorldOpenFlows().openWorld("liveitems_dev", () -> {});
@@ -296,7 +300,7 @@ public final class DevShots {
                 }
                 mc.createWorldOpenFlows().createFreshLevel("liveitems_dev", settings, new WorldOptions(1, false, false),
                         r -> r.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).value().createWorldDimensions(),
-                        mc.screen);
+                        mc.gui.screen());
             }
             return;
         }

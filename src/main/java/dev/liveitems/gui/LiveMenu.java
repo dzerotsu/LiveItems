@@ -33,9 +33,10 @@ import dev.liveitems.pack.Profiles;
 import dev.liveitems.pack.Workshop;
 import dev.liveitems.render.ShaderTone;
 import dev.liveitems.render.SmoothTexture;
+import com.mojang.blaze3d.Blaze3D;
 import net.minecraft.util.Util;
 import net.minecraft.client.CameraType;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.MultiLineTextWidget;
@@ -415,7 +416,7 @@ public final class LiveMenu extends Screen {
 
     private void open(Path file) {
         if (file == null) notice = tr("failed");
-        else Util.getPlatform().openPath(file);
+        else Blaze3D.openPath(file);
     }
 
     private void folder(Path folder) {
@@ -424,7 +425,7 @@ public final class LiveMenu extends Screen {
         } catch (IOException e) {
             LiveItems.LOG.error("Could not create {}", folder, e);
         }
-        Util.getPlatform().openPath(folder);
+        Blaze3D.openPath(folder);
     }
 
     private void itemProfiles() {
@@ -637,7 +638,7 @@ public final class LiveMenu extends Screen {
         save();
         notice = null;
         PackLoader.reload().thenRunAsync(() -> {
-            if (minecraft.screen == this) rebuildWidgets();
+            if (minecraft.gui.screen() == this) rebuildWidgets();
         }, minecraft);
     }
 
@@ -673,7 +674,7 @@ public final class LiveMenu extends Screen {
     // ---- screen ----
 
     @Override
-    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         g.fillGradient(0, 0, panel, height, 0xF01A1728, 0xF0100E18);
         g.fill(panel, 0, panel + 1, height, Flat.ACCENT);
         g.fillGradient(panel + 1, 0, panel + 5, height, 0x50000000, 0x50000000);
@@ -681,13 +682,13 @@ public final class LiveMenu extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         scroll += (scrollTarget - scroll) * 0.35;
         if (Math.abs(scrollTarget - scroll) < 0.5) scroll = scrollTarget;
         layout();
-        super.render(g, mouseX, mouseY, partialTick);
+        super.extractRenderState(g, mouseX, mouseY, partialTick);
         g.enableScissor(0, TOP, panel, bottom());
-        for (Cell c : cells) c.widget.render(g, mouseX, mouseY, partialTick);
+        for (Cell c : cells) c.widget.extractRenderState(g, mouseX, mouseY, partialTick);
         g.disableScissor();
         if (maxScroll() > 0) {
             int track = bottom() - TOP, size = Math.max(12, track * track / contentHeight);
@@ -702,7 +703,7 @@ public final class LiveMenu extends Screen {
             line = tr("cost", String.format(Locale.ROOT, "%.2f", (Animator.poseMicros + Animator.springMicros + Animator.skinMicros + Animator.drawMicros) / 1000),
                     String.format(Locale.ROOT, "%.2f", Animator.springMicros / 1000));
         }
-        if (line != null) g.drawString(font, font.plainSubstrByWidth(line.getString(), panel - MARGIN * 2), MARGIN, height - 12, 0xFFC9B8FF);
+        if (line != null) g.text(font, font.plainSubstrByWidth(line.getString(), panel - MARGIN * 2), MARGIN, height - 12, 0xFFC9B8FF);
     }
     @Override
     public void removed() {

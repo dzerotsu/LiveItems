@@ -2,7 +2,7 @@
 
 [По-русски](README_ru.md)
 
-A client-side mod for **NeoForge 1.21.11** that shows animated 3D models (GLB) in place of items: in your hand, in the inventory, on the ground and in item frames. Hair, cloth and tails move by themselves.
+A client-side mod for **NeoForge 26.3** that shows animated 3D models (GLB) in place of items: in your hand, in the inventory, on the ground and in item frames. Hair, cloth and tails move by themselves.
 
 ![The example model instead of an item](docs/images/wisp.png)
 
@@ -18,7 +18,7 @@ A client-side mod for **NeoForge 1.21.11** that shows animated 3D models (GLB) i
 Only you see the models; the server does not need the mod.
 
 ## Installation
-1. Install NeoForge for Minecraft 1.21.11, download the jar from [Releases](https://github.com/dzerotsu/LiveItems/releases) and put it into `mods`.
+1. Install NeoForge for Minecraft 26.3, download the jar from [Releases](https://github.com/dzerotsu/LiveItems/releases) and put it into `mods`.
 2. Start the game. A folder `liveitems` appears next to `mods`.
 3. Put packs into `liveitems/packs`, press **H**, "Profiles", "Packs", "Load".
 
@@ -53,7 +53,7 @@ Please share only models you made yourself or may redistribute.
 - Other players do not see your right-click animation.
 
 ## Building
-JDK 21, then `gradlew build`. The jar appears in `build/libs`. Converter and test tools are described in the [Russian README](README_ru.md).
+JDK 25, then `gradlew build`. The jar appears in `build/libs`. Converter and test tools are described in the [Russian README](README_ru.md).
 
 ## License
 [MIT](LICENSE), including the Wisp model. Models in other people's packs have their own terms.
