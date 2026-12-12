@@ -2,7 +2,7 @@
 
 [По-русски](README_ru.md)
 
-A client-side mod for **NeoForge 1.21.1** that shows animated 3D models (GLB) in place of items: in your hand, in the inventory, on the ground and in item frames. Hair, cloth and tails move by themselves.
+A client-side mod for **NeoForge** that shows animated 3D models (GLB) in place of items: in your hand, in the inventory, on the ground and in item frames. Hair, cloth and tails move by themselves.
 
 ![The example model instead of an item](docs/images/wisp.png)
 
@@ -17,8 +17,18 @@ A client-side mod for **NeoForge 1.21.1** that shows animated 3D models (GLB) in
 
 Only you see the models; the server does not need the mod.
 
+## Versions
+| Minecraft | NeoForge | File | Source |
+|---|---|---|---|
+| 26.3 | 26.3.0.78+ | `liveitems-mc26.3-0.1.0.jar` | [mc/26.3](https://github.com/dzerotsu/LiveItems/tree/mc/26.3) |
+| 26.2 | 26.2.0.57+ | `liveitems-mc26.2-0.1.0.jar` | [mc/26.2](https://github.com/dzerotsu/LiveItems/tree/mc/26.2) |
+| 1.21.11 | 21.11.38-beta+ | `liveitems-mc1.21.11-0.1.0.jar` | [mc/1.21.11](https://github.com/dzerotsu/LiveItems/tree/mc/1.21.11) |
+| 1.21.1 | 21.1.200+ | `liveitems-0.1.0.jar` | [main](https://github.com/dzerotsu/LiveItems) |
+
+Shaders on 26.2: Iris 1.11.4 needs Sodium 0.9.2, the game does not start with Sodium 0.9.4.
+
 ## Installation
-1. Install NeoForge for Minecraft 1.21.1, download the jar from [Releases](https://github.com/dzerotsu/LiveItems/releases) and put it into `mods`.
+1. Install NeoForge for your Minecraft version, download the matching jar from [Releases](https://github.com/dzerotsu/LiveItems/releases) and put it into `mods`.
 2. Start the game. A folder `liveitems` appears next to `mods`.
 3. Put packs into `liveitems/packs`, press **H**, "Profiles", "Packs", "Load".
 

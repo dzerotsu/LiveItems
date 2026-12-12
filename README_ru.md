@@ -2,10 +2,20 @@
 
 [English](README.md)
 
-Клиентский мод для NeoForge 1.21.1: вместо предметов показывает анимированные 3D-модели (GLB) из своих паков.
+Клиентский мод для NeoForge: вместо предметов показывает анимированные 3D-модели (GLB) из своих паков.
+
+## Версии
+| Minecraft | NeoForge | Файл | Исходники |
+|---|---|---|---|
+| 26.3 | 26.3.0.78+ | `liveitems-mc26.3-0.1.0.jar` | [mc/26.3](https://github.com/dzerotsu/LiveItems/tree/mc/26.3) |
+| 26.2 | 26.2.0.57+ | `liveitems-mc26.2-0.1.0.jar` | [mc/26.2](https://github.com/dzerotsu/LiveItems/tree/mc/26.2) |
+| 1.21.11 | 21.11.38-beta+ | `liveitems-mc1.21.11-0.1.0.jar` | [mc/1.21.11](https://github.com/dzerotsu/LiveItems/tree/mc/1.21.11) |
+| 1.21.1 | 21.1.200+ | `liveitems-0.1.0.jar` | [main](https://github.com/dzerotsu/LiveItems) |
+
+Шейдеры на 26.2: к Iris 1.11.4 нужен Sodium 0.9.2, с Sodium 0.9.4 игра не запустится.
 
 ## Установка
-1. `build/libs/liveitems-0.1.0.jar` положить в папку `mods`.
+1. Файл для своей версии игры (из [Releases](https://github.com/dzerotsu/LiveItems/releases)) положить в папку `mods`.
 2. Запустить игру один раз: рядом с `mods` появится папка `liveitems`.
 3. Положить пак в `liveitems/packs` и нажать в меню мода «Обновить» и «Загрузить». Моделей персонажей в моде нет, есть только пример, Огонёк.
 
