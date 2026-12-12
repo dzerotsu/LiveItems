@@ -49,6 +49,10 @@ neoForge {
     runs {
         client {
             client()
+            // otherwise the game waits for a click because of other mods
+            systemProperty 'neoforge.warnings.logofile.hide', 'true'
+            // a check for developers that Iris 1.11.4 does not pass
+            systemProperty 'neoforge.disableGlValidation', 'true'
             // gradlew runClient -Pshots: automatic screenshots, see DevShots
             if (project.hasProperty('shots')) { systemProperty 'liveitems.shots', 'true'; systemProperty 'liveitems.keepSeconds', '20'; systemProperty 'liveitems.folder', file('build/shots_liveitems').absolutePath; programArguments.addAll '--width', '1280', '--height', '720' }
             if (project.hasProperty('play')) { systemProperty 'liveitems.play', 'true'; programArguments.addAll '--width', '1600', '--height', '900' }

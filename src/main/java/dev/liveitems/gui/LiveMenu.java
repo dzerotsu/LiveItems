@@ -33,7 +33,6 @@ import dev.liveitems.pack.Profiles;
 import dev.liveitems.pack.Workshop;
 import dev.liveitems.render.ShaderTone;
 import dev.liveitems.render.SmoothTexture;
-import com.mojang.blaze3d.Blaze3D;
 import net.minecraft.util.Util;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -416,7 +415,7 @@ public final class LiveMenu extends Screen {
 
     private void open(Path file) {
         if (file == null) notice = tr("failed");
-        else Blaze3D.openPath(file);
+        else Util.getPlatform().openPath(file);
     }
 
     private void folder(Path folder) {
@@ -425,7 +424,7 @@ public final class LiveMenu extends Screen {
         } catch (IOException e) {
             LiveItems.LOG.error("Could not create {}", folder, e);
         }
-        Blaze3D.openPath(folder);
+        Util.getPlatform().openPath(folder);
     }
 
     private void itemProfiles() {

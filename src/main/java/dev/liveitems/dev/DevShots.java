@@ -246,7 +246,7 @@ public final class DevShots {
         at(make + 901, () -> command("give @s minecraft:totem_of_undying"));
         at(make + 940, () -> LiveItems.LOG.info("SEEN AGAIN {} bytes {}", model(), PackLoader.bytes()));
         shot(make + 941, "c_again");
-        at(make + 943, () -> mc.player.displayItemActivation(new net.minecraft.world.item.ItemStack(Items.TOTEM_OF_UNDYING)));
+        at(make + 943, () -> mc.gameRenderer.displayItemActivation(new net.minecraft.world.item.ItemStack(Items.TOTEM_OF_UNDYING)));
         shot(make + 960, "d_totem");
         at(make + 965, mc::stop);
     }

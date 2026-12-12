@@ -91,7 +91,7 @@ public final class LiveItemRenderer {
         float mirror = left && isHand(context) ? -1 : 1;
         stackPose.pushPose();
         stackPose.translate(d.translation().x * mirror, d.translation().y, d.translation().z);
-        stackPose.rotate(new Quaternionf().rotationXYZ(
+        stackPose.mulPose(new Quaternionf().rotationXYZ(
                 d.rotation().x * Mth.DEG_TO_RAD, d.rotation().y * mirror * Mth.DEG_TO_RAD, d.rotation().z * mirror * Mth.DEG_TO_RAD));
         float scale = d.scale() * model.scale;
         stackPose.scale(scale, scale, scale);

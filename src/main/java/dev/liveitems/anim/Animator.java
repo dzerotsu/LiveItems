@@ -168,18 +168,18 @@ public final class Animator {
         if (!same) {
             s.from = null;
             s.skinned = null;
-            s.swinging = entity.isSwinging();
+            s.swinging = entity.swinging;
             s.hurtTime = entity.hurtTime;
             begin(s, def.actions.get(Trigger.IDLE), 0, true, now);
             s.from = null;
             start(s, Trigger.EQUIP, now);
         }
         s.lastSeen = now;
-        if (entity.getCurrentSwing() != null && !s.swinging) {
+        if (entity.swinging && !s.swinging) {
             InteractionHand hand = (entity.getMainArm() == HumanoidArm.LEFT) == left ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
-            if (entity.getCurrentSwing().hand() == hand) start(s, Trigger.SWING, now);
+            if (entity.swingingArm == hand) start(s, Trigger.SWING, now);
         }
-        s.swinging = entity.isSwinging();
+        s.swinging = entity.swinging;
         if (entity.hurtTime > s.hurtTime) start(s, Trigger.HURT, now);
         s.hurtTime = entity.hurtTime;
 
