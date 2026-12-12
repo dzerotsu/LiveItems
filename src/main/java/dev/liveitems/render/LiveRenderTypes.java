@@ -2,37 +2,50 @@ package dev.liveitems.render;
 
 import java.util.function.BiFunction;
 
+import com.mojang.blaze3d.pipeline.BlendFunction;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 
-import net.minecraft.Util;
-import net.minecraft.client.renderer.RenderStateShard;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import dev.liveitems.LiveItems;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.rendertype.RenderSetup;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
+import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 
 /**
- * The vanilla entity render types with triangles instead of quads. Keeping the vanilla shaders and vertex format is what
- * lets shader packs light these models like any other entity.
+ * The vanilla entity pipelines with triangles instead of quads. Keeping the vanilla shaders and vertex format is what
+ * lets shader packs light these models like any other entity. Both sides of a triangle get the same light, as before 1.21.9.
  */
-final class LiveRenderTypes extends RenderStateShard {
-    private static final BiFunction<ResourceLocation, Boolean, RenderType> TYPES = Util.memoize((texture, blend) -> {
-        RenderType.CompositeState state = RenderType.CompositeState.builder()
-                .setShaderState(blend ? RENDERTYPE_ENTITY_TRANSLUCENT_SHADER : RENDERTYPE_ENTITY_CUTOUT_NO_CULL_SHADER)
-                .setTextureState(new TextureStateShard(texture, false, false))
-                .setTransparencyState(blend ? TRANSLUCENT_TRANSPARENCY : NO_TRANSPARENCY)
-                .setCullState(NO_CULL)
-                .setLightmapState(LIGHTMAP)
-                .setOverlayState(OVERLAY)
-                .createCompositeState(true);
-        return RenderType.create(blend ? "liveitems_translucent" : "liveitems_cutout", DefaultVertexFormat.NEW_ENTITY,
-                VertexFormat.Mode.TRIANGLES, 262144, true, blend, state);
-    });
+public final class LiveRenderTypes {
+    private static final RenderPipeline CUTOUT = pipeline("cutout").build();
+    private static final RenderPipeline TRANSLUCENT = pipeline("translucent").withBlend(BlendFunction.TRANSLUCENT).build();
 
-    private LiveRenderTypes() {
-        super("", () -> {}, () -> {});
+    private static final BiFunction<Identifier, Boolean, RenderType> TYPES = Util.memoize((texture, blend) -> RenderType.create(
+            blend ? "liveitems_translucent" : "liveitems_cutout", RenderSetup.builder(blend ? TRANSLUCENT : CUTOUT)
+                    .withTexture("Sampler0", texture).useLightmap().useOverlay().bufferSize(262144).createRenderSetup()));
+
+    private LiveRenderTypes() {}
+
+    private static RenderPipeline.Builder pipeline(String name) {
+        return RenderPipeline.builder(RenderPipelines.ENTITY_SNIPPET)
+                .withLocation(Identifier.fromNamespaceAndPath(LiveItems.ID, "pipeline/" + name))
+                .withVertexFormat(DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.TRIANGLES)
+                .withShaderDefine("ALPHA_CUTOUT", 0.1f)
+                .withSampler("Sampler1")
+                .withCull(false);
     }
 
-    static RenderType get(ResourceLocation texture, boolean blend) {
+    public static void register(RegisterRenderPipelinesEvent event) {
+        event.registerPipeline(CUTOUT);
+        event.registerPipeline(TRANSLUCENT);
+        Iris.likeVanilla(RenderPipelines.ENTITY_CUTOUT_NO_CULL, CUTOUT, "ENTITIES");
+        Iris.likeVanilla(RenderPipelines.ENTITY_TRANSLUCENT, TRANSLUCENT, "ENTITIES_TRANSLUCENT");
+    }
+
+    static RenderType get(Identifier texture, boolean blend) {
         return TYPES.apply(texture, blend);
     }
 }

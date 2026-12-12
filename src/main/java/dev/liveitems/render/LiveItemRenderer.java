@@ -10,6 +10,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import dev.liveitems.LiveConfig;
 import dev.liveitems.anim.Animator;
+import dev.liveitems.gui.LiveMenu;
 import dev.liveitems.model.Pose;
 import dev.liveitems.pack.LiveDef;
 import dev.liveitems.pack.LiveModel;
@@ -17,8 +18,10 @@ import dev.liveitems.pack.PackLoader;
 import dev.liveitems.pack.Profiles;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -29,26 +32,38 @@ public final class LiveItemRenderer {
     /** Normals that receive full brightness from the world lights and from both kinds of inventory lights. */
     private static final Vector3f WORLD_LIT = new Vector3f(0, 1, 0), GUI_LIT = new Vector3f(-0.55f, -0.8f, 0.2f).normalize();
 
-    /** Set by mixins around the vanilla calls, because ItemRenderer.render itself does not know who holds the item. */
-    public static LivingEntity holder;
+    /** Set by a mixin around the big totem in the middle of the screen. */
     public static boolean totemActivation;
 
     private static float[] placed = {}, turned = {};
 
     private LiveItemRenderer() {}
 
-    /** @return true when the model was drawn and vanilla must not draw its icon */
-    public static boolean render(ItemStack stack, ItemDisplayContext context, boolean left, PoseStack stackPose,
-                                 MultiBufferSource buffers, int light, int overlay) {
-        if (!LiveConfig.SPEC.isLoaded() || !LiveConfig.ENABLED.get()) return false;
+    /** The game collects what it is going to draw; the ordinary item stays in the state in case the model is not drawn after all. */
+    public static void prepare(ItemStackRenderState state, ItemStack stack, ItemDisplayContext context, ItemOwner owner) {
+        if (!LiveConfig.SPEC.isLoaded() || !LiveConfig.ENABLED.get()) return;
         LiveDef def = Profiles.find(stack);
-        if (def == null) return false;
-        LiveConfig.Settings settings = LiveConfig.get();
-
+        if (def == null) return;
         boolean slot = context == ItemDisplayContext.GUI;
-        if (slot && !(def.guiModel && settings.guiModels())) return false;
+        if (slot && !(def.guiModel && LiveConfig.get().guiModels())) return;
         PackLoader.seen(def);
-        if (def.model == null) return false; // the ordinary item until the model has been read
+        if (def.model == null) return; // the ordinary item until the model has been read
+        if (slot) {
+            // pictures of items are kept between frames and only drawn again when this changes
+            state.appendModelIdentityElement(def.id + "#" + def.model.number + "/" + LiveConfig.get().detail());
+            if (Minecraft.getInstance().screen instanceof LiveMenu) state.setAnimated(); // its place is being adjusted
+        }
+        ((LiveState) state).liveitems$request(new LiveState.Request(def, context, owner == null ? null : owner.asLivingEntity()));
+    }
+
+    /** @return true when the model was drawn and vanilla must not draw its icon */
+    public static boolean submit(LiveState.Request request, PoseStack stackPose, SubmitNodeCollector out, int light, int overlay) {
+        LiveDef def = request.def();
+        ItemDisplayContext context = request.context();
+        LivingEntity holder = request.holder();
+        boolean left = context.leftHand(), slot = context == ItemDisplayContext.GUI;
+        LiveConfig.Settings settings = LiveConfig.get();
+        if (def.model == null) return false;
         // the player figure in the inventory is drawn in pixels, not in blocks
         boolean screen = slot || totemActivation || stackPose.last().pose().getScale(new Vector3f()).y > 4;
 
@@ -92,7 +107,7 @@ public final class LiveItemRenderer {
         } else if (holder != null && isHand(context) && !screen && !shadow) {
             Matrix4f m = stackPose.last().pose();
             Camera view = Minecraft.getInstance().gameRenderer.getMainCamera();
-            Vec3 camera = view.getPosition();
+            Vec3 camera = view.position();
             // the item may be given in world axes or (Iris, first person) in screen axes; going through the screen is right for both
             m = new Matrix4f().rotation(view.rotation()).mul(RenderSystem.getModelViewMatrix()).mul(m);
             // Only whole blocks may be dropped for precision; the difference between frames is what matters
@@ -104,7 +119,7 @@ public final class LiveItemRenderer {
             frame = Animator.ambient(def, model, fps);
         }
 
-        long start = System.nanoTime();
+        long[] spent = holder != null && isHand(context) && !screen ? new long[2] : null;
         Vector3f flat = !def.flatLight ? null : screen ? GUI_LIT : WORLD_LIT;
         // what is drawn on the screen itself is not touched by the shader pack
         boolean rich = !screen && !shadow && ShaderTone.active();
@@ -112,12 +127,18 @@ public final class LiveItemRenderer {
             for (int i = 0; i < model.parts.length; i++) {
                 LiveModel.Part part = model.parts[i];
                 if (part.blend() == (pass == 1)) {
-                    draw(part, frame.pos()[i], frame.nrm()[i], stackPose.last(),
-                            buffers.getBuffer(LiveRenderTypes.get(rich ? part.rich() : part.texture(), part.blend())), flat, light, overlay);
+                    float[] pos = frame.pos()[i], nrm = frame.nrm()[i];
+                    // transparent parts after everything solid
+                    out.order(pass).submitCustomGeometry(stackPose, LiveRenderTypes.get(rich ? part.rich() : part.texture(), part.blend()), (pose, vertices) -> {
+                        long start = System.nanoTime();
+                        draw(part, pos, nrm, pose, vertices, flat, light, overlay);
+                        if (spent == null) return;
+                        spent[0] += System.nanoTime() - start;
+                        if (++spent[1] == model.parts.length) Animator.drawMicros = Animator.smooth(Animator.drawMicros, spent[0]);
+                    });
                 }
             }
         }
-        if (holder != null && isHand(context) && !screen) Animator.drawMicros = Animator.smooth(Animator.drawMicros, System.nanoTime() - start);
         stackPose.popPose();
         return true;
     }

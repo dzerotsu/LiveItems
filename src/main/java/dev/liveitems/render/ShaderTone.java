@@ -23,8 +23,10 @@ public final class ShaderTone {
 
     public static NativeImage apply(NativeImage source, LiveDef.Tone tone) {
         NativeImage out = new NativeImage(source.getWidth(), source.getHeight(), false);
+        int w = source.getWidth();
+        int[] pixels = source.getPixelsABGR();
         for (int y = 0; y < source.getHeight(); y++) {
-            for (int x = 0; x < source.getWidth(); x++) out.setPixelRGBA(x, y, color(source.getPixelRGBA(x, y), tone.brightness(), tone.skin(), tone.color()));
+            for (int x = 0; x < source.getWidth(); x++) out.setPixelABGR(x, y, color(pixels[y * w + x], tone.brightness(), tone.skin(), tone.color()));
         }
         return out;
     }

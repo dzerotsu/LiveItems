@@ -19,12 +19,14 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
@@ -35,6 +37,7 @@ import net.neoforged.neoforge.common.NeoForge;
 
 /** Development only (-Dliveitems.shots=true): creates a world, shows the item from every side, saves screenshots and quits. */
 public final class DevShots {
+    private static final MouseButtonInfo CLICK = new MouseButtonInfo(0, 0);
     private static final Map<Integer, Runnable> STEPS = new TreeMap<>();
     private static final boolean PLAY = Boolean.getBoolean("liveitems.play");
     private static boolean creating;
@@ -43,11 +46,18 @@ public final class DevShots {
     private DevShots() {}
 
     public static void install() {
-        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> tick());
+        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
+            if (STEPS.isEmpty() && !creating) plan();
+            tick();
+        });
+    }
+
+    /** Not earlier: mods are created before the game itself. */
+    private static void plan() {
         Minecraft mc = Minecraft.getInstance();
         if (PLAY) { // gradlew runClient -Pplay: the same world, left to the human
             at(20, () -> {
-                for (String c : new String[] {"time set 6000", "weather clear", "gamerule doDaylightCycle false", "gamerule doMobSpawning false",
+                for (String c : new String[] {"time set 6000", "weather clear", "gamerule advance_time false", "gamerule spawn_mobs false",
                         "give @s minecraft:totem_of_undying 5"}) {
                     command(c);
                 }
@@ -55,7 +65,7 @@ public final class DevShots {
             return;
         }
         at(20, () -> {
-            for (String c : new String[] {"gamerule sendCommandFeedback false", "time set 6000", "weather clear", "gamerule doDaylightCycle false", "gamerule doMobSpawning false",
+            for (String c : new String[] {"gamerule send_command_feedback false", "time set 6000", "weather clear", "gamerule advance_time false", "gamerule spawn_mobs false",
                     "item replace entity @s weapon.mainhand with minecraft:totem_of_undying",
                     "tp @s ~ ~ ~ 200 5", "summon item ^2 ^1 ^4 {Item:{id:\"minecraft:totem_of_undying\",count:1},PickupDelay:32767}"}) {
                 command(c);
@@ -112,7 +122,7 @@ public final class DevShots {
         int tick = 580;
         for (String name : new String[] {"emotes", "place", "quality"}) {
             int index = List.of("profiles", "emotes", "place", "quality").indexOf(name);
-            at(tick, () -> ((Button) mc.screen.children().get(index)).onPress());
+            at(tick, () -> ((Button) mc.screen.children().get(index)).onPress(CLICK));
             shot(tick + 12, "7_menu_" + name);
             tick += 14;
         }
@@ -120,8 +130,8 @@ public final class DevShots {
             for (var child : List.copyOf(mc.screen.children())) {
                 if (!(child instanceof net.minecraft.client.gui.components.AbstractSliderButton s) || !s.getMessage().getString().contains(
                         net.minecraft.network.chat.Component.translatable("liveitems.tone.color").getString())) continue;
-                s.mouseClicked(s.getX() + s.getWidth() * 0.95, s.getY() + 5, 0);
-                s.mouseReleased(s.getX() + s.getWidth() * 0.95, s.getY() + 5, 0);
+                s.mouseClicked(new MouseButtonEvent(s.getX() + s.getWidth() * 0.95, s.getY() + 5, CLICK), false);
+                s.mouseReleased(new MouseButtonEvent(s.getX() + s.getWidth() * 0.95, s.getY() + 5, CLICK));
             }
         });
         shot(tick + 25, "7_menu_tone");
@@ -220,7 +230,7 @@ public final class DevShots {
         for (int i = 0; i < 2; i++) {
             String name = i == 0 ? "Аяка" : "Шилонен";
             at(make + 151 + i * 30, () -> mc.screen.children().stream().filter(c -> c instanceof Button b && b.getMessage().getString().equals(name))
-                    .findFirst().ifPresentOrElse(c -> ((Button) c).onPress(), () -> LiveItems.LOG.error("No button {}", name)));
+                    .findFirst().ifPresentOrElse(c -> ((Button) c).onPress(CLICK), () -> LiveItems.LOG.error("No button {}", name)));
             at(make + 175 + i * 30, () -> LiveItems.LOG.info("SWITCHED {} bytes {}", model(), PackLoader.bytes()));
             shot(make + 176 + i * 30, "c_choice_" + i);
         }
@@ -232,7 +242,9 @@ public final class DevShots {
         at(make + 901, () -> command("give @s minecraft:totem_of_undying"));
         at(make + 940, () -> LiveItems.LOG.info("SEEN AGAIN {} bytes {}", model(), PackLoader.bytes()));
         shot(make + 941, "c_again");
-        at(make + 945, mc::stop);
+        at(make + 943, () -> mc.gameRenderer.displayItemActivation(new net.minecraft.world.item.ItemStack(Items.TOTEM_OF_UNDYING)));
+        shot(make + 960, "d_totem");
+        at(make + 965, mc::stop);
     }
 
     private static String model() {
@@ -245,7 +257,7 @@ public final class DevShots {
         String text = net.minecraft.network.chat.Component.translatable(key).getString();
         for (var child : Minecraft.getInstance().screen.children()) {
             if (child instanceof Button b && b.active && (b.getMessage().getString().equals(text) || b.getMessage().getString().startsWith(text + ":"))) {
-                b.onPress();
+                b.onPress(CLICK);
                 return;
             }
         }
@@ -260,7 +272,7 @@ public final class DevShots {
         at(tick, () -> {
             Minecraft mc = Minecraft.getInstance();
             LiveItems.LOG.info("SHOT {} at {} fps", name, mc.getFps());
-            Screenshot.grab(mc.gameDirectory, name + ".png", mc.getMainRenderTarget(), m -> {});
+            Screenshot.grab(mc.gameDirectory, name + ".png", mc.getMainRenderTarget(), 1, m -> {});
         });
     }
 
@@ -276,14 +288,14 @@ public final class DevShots {
                 mc.options.pauseOnLostFocus = false;
                 mc.options.getSoundSourceOptionInstance(SoundSource.MASTER).set(PLAY ? 0.4 : 0.0);
                 LevelSettings settings = new LevelSettings("liveitems_dev", GameType.CREATIVE, false, Difficulty.PEACEFUL, true,
-                        new GameRules(), WorldDataConfiguration.DEFAULT);
+                        new GameRules(WorldDataConfiguration.DEFAULT.enabledFeatures()), WorldDataConfiguration.DEFAULT);
                 if (PLAY && mc.getLevelSource().levelExists("liveitems_dev")) {
                     STEPS.clear();
                     mc.createWorldOpenFlows().openWorld("liveitems_dev", () -> {});
                     return;
                 }
                 mc.createWorldOpenFlows().createFreshLevel("liveitems_dev", settings, new WorldOptions(1, false, false),
-                        r -> r.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions(),
+                        r -> r.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).value().createWorldDimensions(),
                         mc.screen);
             }
             return;

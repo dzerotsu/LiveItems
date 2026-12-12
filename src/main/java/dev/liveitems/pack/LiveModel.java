@@ -8,7 +8,7 @@ import dev.liveitems.model.AutoPhysics;
 import dev.liveitems.model.GlbModel;
 import dev.liveitems.model.Pose;
 import dev.liveitems.model.Springs;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /** A GLB plus its uploaded textures and a small cache of already deformed frames. */
 public final class LiveModel {
@@ -17,8 +17,12 @@ public final class LiveModel {
     private record FrameKey(GlbModel.Clip clip, int frame, int fps) {}
 
     /** Same order as the arrays in {@link Pose.Skinned}. @param rich the texture for shader packs, often the same one */
-    public record Part(GlbModel.Primitive primitive, ResourceLocation texture, ResourceLocation rich, int color, boolean blend) {}
+    public record Part(GlbModel.Primitive primitive, Identifier texture, Identifier rich, int color, boolean blend) {}
 
+    private static int numbers;
+
+    /** Never the same twice. */
+    public final int number = numbers++;
     public final GlbModel glb;
     public final Part[] parts;
     /** Null when nothing moves by itself: no .physics.json file and no rules in the profile. */

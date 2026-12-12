@@ -32,12 +32,12 @@ import dev.liveitems.model.GlbLoader;
 import dev.liveitems.model.GlbModel;
 import dev.liveitems.model.Springs;
 import dev.liveitems.render.ShaderTone;
-import net.minecraft.Util;
+import dev.liveitems.render.SmoothTexture;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
@@ -61,7 +61,7 @@ public final class PackLoader extends SimplePreparableReloadListener<PackLoader.
     /** @param kept keys of models that are already in use and stay */
     record Prepared(int number, Map<Item, List<LiveDef>> items, Map<String, Decoded> models, Set<String> kept, List<String> available) {}
 
-    private static final ResourceLocation WHITE = ResourceLocation.withDefaultNamespace("textures/misc/white.png");
+    private static final Identifier WHITE = Identifier.fromNamespaceAndPath(LiveItems.ID, "textures/white.png");
     private static final AtomicInteger NUMBERS = new AtomicInteger(), RESOURCES = new AtomicInteger();
 
     private static volatile Map<String, LiveModel> current = Map.of();
@@ -166,9 +166,9 @@ public final class PackLoader extends SimplePreparableReloadListener<PackLoader.
         }
         for (Packs.Info pack : Packs.all()) if (Packs.isLoaded(pack.id())) pack.defs().forEach(def -> add(def, items));
         List<LiveDef> builtIn = new ArrayList<>();
-        for (Map.Entry<ResourceLocation, Resource> e : new TreeMap<>(resources.listResources("liveitems",
+        for (Map.Entry<Identifier, Resource> e : new TreeMap<>(resources.listResources("liveitems",
                 p -> p.getPath().endsWith(".json") && !p.getPath().endsWith(".physics.json"))).entrySet()) {
-            ResourceLocation at = e.getKey();
+            Identifier at = e.getKey();
             boolean own = at.getNamespace().equals(LiveItems.ID);
             try (Reader reader = e.getValue().openAsReader()) {
                 LiveDef def = new LiveDef(at.toString().replaceFirst("\\.json$", ""), own ? LiveDef.Source.BUILT_IN : LiveDef.Source.PACK,
@@ -195,7 +195,7 @@ public final class PackLoader extends SimplePreparableReloadListener<PackLoader.
             for (Path file : Profiles.files(pack.content(), ".glb")) available.add(Packs.PREFIX + pack.id() + "/" + file.getFileName());
         }
         resources.listResources("liveitems", p -> p.getPath().endsWith(".glb")).keySet().stream().sorted()
-                .map(ResourceLocation::toString).forEach(available::add);
+                .map(Identifier::toString).forEach(available::add);
         available.removeIf(ref -> ref.endsWith("_low.glb") || ref.endsWith("_mid.glb"));
         return new Prepared(number, items, models, kept, available);
     }
@@ -205,7 +205,7 @@ public final class PackLoader extends SimplePreparableReloadListener<PackLoader.
             LiveItems.LOG.error("Skipping {}: unknown item {}", def.id, def.item);
             return;
         }
-        items.computeIfAbsent(BuiltInRegistries.ITEM.get(def.item), k -> new ArrayList<>()).add(def);
+        items.computeIfAbsent(BuiltInRegistries.ITEM.getValue(def.item), k -> new ArrayList<>()).add(def);
     }
 
     private static void read(ResourceManager resources, LiveDef def, LiveConfig.Detail level, Map<String, Decoded> models, Set<String> kept) {
@@ -248,7 +248,7 @@ public final class PackLoader extends SimplePreparableReloadListener<PackLoader.
     public static boolean hasPhysics(String ref) {
         try {
             Path file = file(physics(ref));
-            return file == null ? Minecraft.getInstance().getResourceManager().getResource(ResourceLocation.parse(physics(ref))).isPresent()
+            return file == null ? Minecraft.getInstance().getResourceManager().getResource(Identifier.parse(physics(ref))).isPresent()
                     : Files.isRegularFile(file);
         } catch (IOException | RuntimeException e) {
             return false;
@@ -271,7 +271,7 @@ public final class PackLoader extends SimplePreparableReloadListener<PackLoader.
     }
     private static InputStream open(ResourceManager resources, String ref) throws IOException {
         Path file = file(ref);
-        if (file == null) return resources.open(ResourceLocation.parse(ref));
+        if (file == null) return resources.open(Identifier.parse(ref));
         if (!Files.isRegularFile(file)) throw new FileNotFoundException(file.toString());
         return Files.newInputStream(file);
     }
@@ -349,7 +349,7 @@ public final class PackLoader extends SimplePreparableReloadListener<PackLoader.
         for (int y = 0; y < src.getHeight(); y++) {
             for (int x = 0; x < src.getWidth(); x++) {
                 int c = src.getRGB(x, y);
-                out.setPixelRGBA(x, y, c & 0xFF00FF00 | (c & 0xFF) << 16 | c >> 16 & 0xFF);
+                out.setPixel(x, y, c);
             }
         }
         return out;
@@ -375,7 +375,7 @@ public final class PackLoader extends SimplePreparableReloadListener<PackLoader.
             }
         });
         prepared.models.forEach((key, decoded) -> {
-            ResourceLocation[] ids = upload(manager, decoded.images), rich = decoded.rich.length == 0 ? ids : upload(manager, decoded.rich);
+            Identifier[] ids = upload(manager, decoded.images), rich = decoded.rich.length == 0 ? ids : upload(manager, decoded.rich);
             models.put(key, new LiveModel(decoded.glb, parts(decoded.glb, ids, rich), decoded.physics, decoded.problems, decoded.stamp, decoded.bytes));
         });
         current = Map.copyOf(models);
@@ -399,19 +399,16 @@ public final class PackLoader extends SimplePreparableReloadListener<PackLoader.
                 bytes() >> 20);
     }
 
-    private static ResourceLocation[] upload(TextureManager manager, NativeImage[] images) {
-        ResourceLocation[] ids = new ResourceLocation[images.length];
+    private static Identifier[] upload(TextureManager manager, NativeImage[] images) {
+        Identifier[] ids = new Identifier[images.length];
         for (int i = 0; i < ids.length; i++) {
-            ids[i] = ResourceLocation.fromNamespaceAndPath(LiveItems.ID, "dynamic/" + textureNumber++);
-            DynamicTexture texture = new DynamicTexture(images[i]);
-            texture.setFilter(true, false);
-            texture.setPixels(null); // it is on the graphics card now, the copy in memory is not needed
-            manager.register(ids[i], texture);
+            ids[i] = Identifier.fromNamespaceAndPath(LiveItems.ID, "dynamic/" + textureNumber++);
+            manager.register(ids[i], new SmoothTexture(ids[i].getPath(), images[i]));
         }
         return ids;
     }
 
-    private static LiveModel.Part[] parts(GlbModel glb, ResourceLocation[] images, ResourceLocation[] rich) {
+    private static LiveModel.Part[] parts(GlbModel glb, Identifier[] images, Identifier[] rich) {
         List<LiveModel.Part> parts = new ArrayList<>();
         for (GlbModel.Node node : glb.nodes) {
             if (node.mesh() < 0) continue;

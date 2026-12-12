@@ -14,9 +14,12 @@ import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.input.InputWithModifiers;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 
@@ -32,6 +35,10 @@ final class Flat {
         g.fill(x + 1, y + 1, x + w - 1, y + h - 1, fill);
     }
 
+    private static void label(GuiGraphics g, AbstractWidget w, int color) {
+        w.renderScrollingStringOverContents(g.textRenderer(), Component.empty().append(w.getMessage()).withColor(color & 0xFFFFFF), 4);
+    }
+
     enum Style { NORMAL, ACCENT, DANGER, TAB }
 
     static class Button extends net.minecraft.client.gui.components.Button {
@@ -44,7 +51,7 @@ final class Flat {
         }
 
         @Override
-        protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        protected void renderContents(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
             boolean hot = active && isHoveredOrFocused();
             int x = getX(), y = getY(), w = getWidth(), h = getHeight();
             if (style == Style.TAB) {
@@ -56,7 +63,7 @@ final class Flat {
                 box(g, x, y, w, h, active ? fill : 0xFF1C1928, active ? border : 0xFF262236);
             }
             int color = !active ? 0xFF6A6580 : style == Style.DANGER ? 0xFFF09AA6 : style == Style.TAB && !selected && !hot ? DIM : TEXT;
-            renderScrollingString(g, Minecraft.getInstance().font, getMessage(), x + 4, y, x + w - 4, y + h, color);
+            label(g, this, color);
         }
     }
 
@@ -89,13 +96,13 @@ final class Flat {
         }
 
         @Override
-        public void onPress() {
+        public void onPress(InputWithModifiers input) {
             step(1);
         }
 
         @Override
-        public boolean mouseClicked(double x, double y, int button) {
-            if (button != 1 || !active || !visible || !isMouseOver(x, y)) return super.mouseClicked(x, y, button);
+        public boolean mouseClicked(MouseButtonEvent click, boolean twice) {
+            if (click.button() != 1 || !active || !visible || !isMouseOver(click.x(), click.y())) return super.mouseClicked(click, twice);
             playDownSound(Minecraft.getInstance().getSoundManager());
             step(-1);
             return true;
@@ -136,7 +143,7 @@ final class Flat {
             box(g, x, y, w, h, 0xFF1E1B2B, isHoveredOrFocused() ? ACCENT : LINE);
             g.fill(x + 1, y + 1, knob, y + h - 1, 0xFF443778);
             g.fill(knob, y + 1, knob + 2, y + h - 1, 0xFFB7A2FF);
-            renderScrollingString(g, Minecraft.getInstance().font, getMessage(), x + 4, y, x + w - 4, y + h, TEXT);
+            label(g, this, TEXT);
         }
     }
 
@@ -144,14 +151,14 @@ final class Flat {
     static final class Card extends AbstractWidget {
         static final int HEIGHT = 66, PICTURE = 44;
 
-        private final ResourceLocation picture;
+        private final Identifier picture;
         private final int pictureWidth, pictureHeight, color;
         private final String letter;
         private final Component footer;
         private final List<FormattedCharSequence> description;
         private final boolean loaded;
 
-        Card(int width, Component title, String description, Component footer, ResourceLocation picture, int pictureWidth, int pictureHeight, boolean loaded) {
+        Card(int width, Component title, String description, Component footer, Identifier picture, int pictureWidth, int pictureHeight, boolean loaded) {
             super(0, 0, width, HEIGHT, title);
             active = false;
             this.picture = picture;
@@ -176,14 +183,14 @@ final class Flat {
             if (picture != null) {
                 // the middle square of a picture of any shape
                 int side = Math.min(pictureWidth, pictureHeight);
-                g.blit(picture, px, py, PICTURE, PICTURE, (pictureWidth - side) / 2f, (pictureHeight - side) / 2f, side, side, pictureWidth, pictureHeight);
+                g.blit(RenderPipelines.GUI_TEXTURED, picture, px, py, (pictureWidth - side) / 2f, (pictureHeight - side) / 2f, PICTURE, PICTURE, side, side, pictureWidth, pictureHeight);
             } else {
                 g.fill(px, py, px + PICTURE, py + PICTURE, color);
-                g.pose().pushPose();
-                g.pose().translate(px + PICTURE / 2f, py + PICTURE / 2f, 0);
-                g.pose().scale(2, 2, 1);
+                g.pose().pushMatrix();
+                g.pose().translate(px + PICTURE / 2f, py + PICTURE / 2f);
+                g.pose().scale(2, 2);
                 g.drawString(font, letter, -font.width(letter) / 2, -4, 0xFFFFFFFF, false);
-                g.pose().popPose();
+                g.pose().popMatrix();
             }
             line(g, font, getMessage(), tx, y + 6, x + w - 6, TEXT);
             for (int i = 0; i < description.size(); i++) g.drawString(font, description.get(i), tx, y + 18 + i * 10, 0xFFBDB8D0, false);

@@ -32,7 +32,8 @@ import dev.liveitems.model.AutoPhysics;
 import dev.liveitems.pack.Profiles;
 import dev.liveitems.pack.Workshop;
 import dev.liveitems.render.ShaderTone;
-import net.minecraft.Util;
+import dev.liveitems.render.SmoothTexture;
+import net.minecraft.util.Util;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -40,11 +41,11 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.MultiLineTextWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -55,10 +56,11 @@ public final class LiveMenu extends Screen {
     private record Cell(AbstractWidget widget, int y) {}
 
     /** Picture of a pack on the graphics card. */
-    private record Picture(ResourceLocation id, int width, int height) {}
+    private record Picture(Identifier id, int width, int height) {}
 
     private static final int ROW = 23, TOP = 34, MARGIN = 8, FOOTER = 18;
 
+    private static int pictureNumber;
     private static Tab tab = Tab.PROFILES;
     /** The profiles tab shows either all packs or the profiles of the held item. */
     private static boolean packs = true;
@@ -156,7 +158,8 @@ public final class LiveMenu extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double x, double y, int button) {
+    public boolean mouseClicked(MouseButtonEvent click, boolean twice) {
+        double x = click.x(), y = click.y();
         if (x >= panel - 7 && x <= panel && y >= TOP && y < bottom() && maxScroll() > 0) {
             dragging = true;
             drag(y);
@@ -165,10 +168,10 @@ public final class LiveMenu extends Screen {
         // rows that are scrolled under the tabs or the bottom line must not react
         if (x < panel && y >= bottom() || x < panel && y >= 27 && y < TOP) return false;
         if (x < panel && y < TOP) {
-            for (var child : children()) if (child instanceof Flat.Button b && b.getY() == 5 && b.getHeight() == 22 && b.mouseClicked(x, y, button)) return true;
+            for (var child : children()) if (child instanceof Flat.Button b && b.getY() == 5 && b.getHeight() == 22 && b.mouseClicked(click, twice)) return true;
             return false;
         }
-        return super.mouseClicked(x, y, button);
+        return super.mouseClicked(click, twice);
     }
 
     private void drag(double y) {
@@ -177,16 +180,16 @@ public final class LiveMenu extends Screen {
     }
 
     @Override
-    public boolean mouseDragged(double x, double y, int button, double dx, double dy) {
-        if (!dragging) return super.mouseDragged(x, y, button, dx, dy);
-        drag(y);
+    public boolean mouseDragged(MouseButtonEvent click, double dx, double dy) {
+        if (!dragging) return super.mouseDragged(click, dx, dy);
+        drag(click.y());
         return true;
     }
 
     @Override
-    public boolean mouseReleased(double x, double y, int button) {
+    public boolean mouseReleased(MouseButtonEvent click) {
         dragging = false;
-        return super.mouseReleased(x, y, button);
+        return super.mouseReleased(click);
     }
 
     /** Room for the content, without the scroll bar. */
@@ -205,7 +208,7 @@ public final class LiveMenu extends Screen {
     }
 
     private void text(Component text) {
-        MultiLineTextWidget w = new MultiLineTextWidget(text, font).setMaxWidth(inner()).setColor(0xFFBDB8D0);
+        MultiLineTextWidget w = new MultiLineTextWidget(Component.empty().append(text).withColor(0xBDB8D0), font).setMaxWidth(inner());
         w.setX(MARGIN);
         cells.add(new Cell(w, contentHeight + 3));
         contentHeight += w.getHeight() + 8;
@@ -336,7 +339,7 @@ public final class LiveMenu extends Screen {
     /** Switches for the models of a loaded pack; an item can show only one of them. */
     private void models(Packs.Info pack) {
         Map<Item, List<LiveDef>> byItem = new java.util.LinkedHashMap<>();
-        for (LiveDef d : pack.defs()) byItem.computeIfAbsent(BuiltInRegistries.ITEM.get(d.item), k -> new ArrayList<>()).add(d);
+        for (LiveDef d : pack.defs()) byItem.computeIfAbsent(BuiltInRegistries.ITEM.getValue(d.item), k -> new ArrayList<>()).add(d);
         byItem.forEach((target, defs) -> {
             text(tr("instead_of", new ItemStack(target).getHoverName()));
             for (int i = 0; i < defs.size(); i += 2) {
@@ -375,11 +378,10 @@ public final class LiveMenu extends Screen {
     private static Picture picture(Path file) {
         try (InputStream in = Files.newInputStream(file)) {
             NativeImage image = NativeImage.read(in);
-            DynamicTexture texture = new DynamicTexture(image);
-            texture.setFilter(true, false);
             int w = image.getWidth(), h = image.getHeight();
-            texture.setPixels(null);
-            return new Picture(net.minecraft.client.Minecraft.getInstance().getTextureManager().register("liveitems_pack", texture), w, h);
+            Identifier id = Identifier.fromNamespaceAndPath(LiveItems.ID, "picture/" + pictureNumber++);
+            net.minecraft.client.Minecraft.getInstance().getTextureManager().register(id, new SmoothTexture(id.getPath(), image));
+            return new Picture(id, w, h);
         } catch (IOException | RuntimeException e) {
             LiveItems.LOG.warn("Could not read {}: {}", file, e.toString());
             return null;
@@ -390,7 +392,7 @@ public final class LiveMenu extends Screen {
         save();
         Packs.setLoaded(pack.id(), true);
         LiveDef only = pack.defs().size() == 1 ? pack.defs().getFirst() : null;
-        boolean use = only != null && only.name == null && Profiles.isFree(BuiltInRegistries.ITEM.get(only.item));
+        boolean use = only != null && only.name == null && Profiles.isFree(BuiltInRegistries.ITEM.getValue(only.item));
         if (use) Profiles.switchOn(only, true);
         reload();
         if (!use && !pack.defs().isEmpty()) notice = tr("choose_models");

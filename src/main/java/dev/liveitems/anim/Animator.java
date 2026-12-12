@@ -16,7 +16,7 @@ import dev.liveitems.model.Pose;
 import dev.liveitems.model.Springs;
 import dev.liveitems.pack.LiveDef;
 import dev.liveitems.pack.LiveModel;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;

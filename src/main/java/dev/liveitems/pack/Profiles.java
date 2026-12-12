@@ -97,7 +97,7 @@ public final class Profiles {
 
     /** Is this profile shown? Those for renamed items stand next to the ordinary choice. */
     public static boolean isOn(LiveDef def) {
-        return def.name != null ? !isOff(def) : active(BuiltInRegistries.ITEM.get(def.item)) == def;
+        return def.name != null ? !isOff(def) : active(BuiltInRegistries.ITEM.getValue(def.item)) == def;
     }
 
     static boolean isOff(LiveDef def) {
@@ -107,7 +107,7 @@ public final class Profiles {
     /** Call {@link PackLoader#reload()} afterwards. */
     public static void switchOn(LiveDef def, boolean on) {
         if (def.name == null) {
-            choose(BuiltInRegistries.ITEM.get(def.item), on ? def : null);
+            choose(BuiltInRegistries.ITEM.getValue(def.item), on ? def : null);
             return;
         }
         if (on) choices().remove(def.id);
@@ -138,7 +138,7 @@ public final class Profiles {
     /** Pack and built-in profiles cannot be changed, so editing one first makes the player's own copy of it. */
     public static LiveDef editable(LiveDef def) {
         if (def.source == LiveDef.Source.USER) return def;
-        Item item = BuiltInRegistries.ITEM.get(def.item);
+        Item item = BuiltInRegistries.ITEM.getValue(def.item);
         create(item, def.toJson(), net.minecraft.client.resources.language.I18n.get("liveitems.own_copy", def.title));
         String id = choices().get(id(item));
         LiveDef copy = new LiveDef(id, LiveDef.Source.USER, "file", read(PROFILES.resolve(id.substring(5) + ".json")));

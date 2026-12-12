@@ -16,7 +16,7 @@ import com.google.gson.JsonParseException;
 
 import dev.liveitems.LiveConfig;
 import dev.liveitems.anim.Trigger;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 
 /** A profile: which item becomes which model, where it stands and what it does. Read from a pack or written by the player. */
@@ -41,7 +41,7 @@ public final class LiveDef {
 
     public final String id;
     public final Source source;
-    public ResourceLocation item;
+    public Identifier item;
     public String title;
     /** "pack:folder/name.glb" in a model pack, "file:name.glb" in liveitems/models or "namespace:path" in a resource pack. */
     public String modelRef, midModelRef, lowModelRef;
@@ -69,7 +69,7 @@ public final class LiveDef {
     public LiveDef(String id, Source source, String namespace, JsonObject o) {
         this.id = id;
         this.source = source;
-        item = ResourceLocation.parse(need(o, "item"));
+        item = Identifier.parse(need(o, "item"));
         title = text(o, "title", id.substring(id.lastIndexOf('/') + 1));
         modelRef = ref(namespace, need(o, "model"));
         midModelRef = o.has("model_mid") ? ref(namespace, need(o, "model_mid")) : null;
