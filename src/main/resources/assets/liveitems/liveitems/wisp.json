@@ -1,0 +1,20 @@
+{
+  "title": "Огонёк",
+  "item": "minecraft:totem_of_undying",
+  "model": "wisp.glb",
+  "gui": "model",
+  "animations": {
+    "idle": "idle",
+    "equip": "wave",
+    "use": "wave",
+    "swing": {
+      "clip": "spin",
+      "speed": 1.4
+    },
+    "hurt": "shock",
+    "totem_pop": {
+      "clip": "spin",
+      "speed": 1
+    }
+  }
+}

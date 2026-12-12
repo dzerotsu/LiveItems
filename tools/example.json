@@ -1,0 +1,13 @@
+{
+  "pmx": "C:/models/fox/fox.pmx",
+  "out": "C:/models/fox/out/fox.glb",
+  "blend": "C:/models/fox/out/fox.blend",
+  "preview": "C:/models/fox/out/preview",
+  "texture_size": 1024,
+  "mid_triangles": 13000,
+  "low_triangles": 6000,
+  "idle_from": "wave",
+  "clips": {
+    "wave": { "vmd": "C:/models/fox/wave.vmd", "face": { "笑い": 0.5 } }
+  }
+}

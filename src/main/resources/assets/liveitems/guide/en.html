@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LiveItems: how to make a pack</title>
+<style>
+:root{--bg:#f6f5fb;--card:#fff;--text:#24222e;--soft:#686478;--line:#e0dcee;--accent:#6b4fd8;--code:#efecf9}
+@media(prefers-color-scheme:dark){:root{--bg:#14121d;--card:#1d1a2a;--text:#e9e6f4;--soft:#a49fb8;--line:#332e48;--accent:#b7a2ff;--code:#28233b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 "Segoe UI",system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:40px 20px 80px}
+h1{font-size:32px;line-height:1.2;margin:0 0 8px}
+h2{font-size:23px;margin:44px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:18px;margin:26px 0 6px}
+a{color:var(--accent)}
+code{background:var(--code);padding:1px 6px;border-radius:5px;font:15px/1.5 Consolas,monospace}
+pre{background:var(--code);padding:14px 16px;border-radius:10px;overflow-x:auto}
+pre code{padding:0;background:none}
+.wide{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;vertical-align:top;padding:8px 12px 8px 0;border-bottom:1px solid var(--line)}
+th{color:var(--soft);font-weight:600}
+li{margin:5px 0}
+.note{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+.soft{color:var(--soft)}
+</style>
+</head>
+<body><main>
+<h1>How to make a pack for LiveItems</h1>
+<p class="soft">No programming needed. A pack is a folder with a model and a text file with settings.</p>
+<ul>
+<li><a href="#fast">The fastest way: one model in a minute</a></li>
+<li><a href="#example">Take the example apart</a></li>
+<li><a href="#pack">A pack from scratch</a></li>
+<li><a href="#blender">Saving a model from Blender</a></li>
+<li><a href="#animations">Animations</a></li>
+<li><a href="#physics">Physics: tail, hair, skirt</a></li>
+<li><a href="#trouble">Something does not work</a></li>
+<li><a href="#share">Sharing</a></li>
+</ul>
+
+<h2 id="fast">The fastest way</h2>
+<ol>
+<li>Hold the item you want to replace and press <b>H</b>.</li>
+<li>Open "Profiles", then "Held item".</li>
+<li>Drag a <code>.glb</code> file onto the game window.</li>
+</ol>
+<p>The model appears in your hand. The mod tries to bring tail, hair and skirt to life by the names of the bones. Pick animations on the "Emotes" tab, position and size on the "Position" tab.</p>
+
+<h2 id="example">Take the example apart</h2>
+<ol>
+<li>Press <b>H</b>, "Profiles", "Packs", "Create example". The pack "Example: Wisp" appears in the list.</li>
+<li>Press "Load" on it and hold a stick.</li>
+<li>Press "Packs folder", open <code>example</code> and then <code>wisp.json</code> in a text editor. Every line is explained.</li>
+<li>Change something, save, press "Refresh" in the game.</li>
+</ol>
+<p>You may change the Wisp, use it in your packs and share it. To see how it is made, open <code>wisp.glb</code> in Blender: File → Import → glTF 2.0.</p>
+
+<h2 id="pack">A pack from scratch</h2>
+<p>Next to <code>mods</code> there is a folder <code>liveitems/packs</code>. Create your own folder in it:</p>
+<pre><code>liveitems/packs/my_pack/
+  pack.json     title and description (optional)
+  pack.png      picture of the pack, best square (optional)
+  fox.glb       the model
+  fox.json      settings of this model</code></pre>
+<p><code>pack.json</code>:</p>
+<pre><code>{
+  "title": "My pack",
+  "description": "A fox instead of the totem",
+  "author": "Your name"
+}</code></pre>
+<p><code>fox.json</code>, the shortest version:</p>
+<pre><code>{
+  "title": "Fox",
+  "item": "minecraft:totem_of_undying",
+  "model": "fox.glb",
+  "gui": "model",
+  "physics": "auto"
+}</code></pre>
+<p>In the game: <b>H</b>, "Profiles", "Packs", "Refresh", "Load". A pack can have any number of models, each with its own <code>.json</code>. If there are several, buttons appear below the pack: switch on the ones you want. The others take no memory.</p>
+<h3>More settings of a model</h3>
+<div class="wide"><table>
+<tr><th>Line</th><th>What it does</th></tr>
+<tr><td><code>"gui": "model"</code></td><td>shows the model in the inventory too; without it there is the usual icon</td></tr>
+<tr><td><code>"lighting": "flat"</code></td><td>even light without shading, good for anime models</td></tr>
+<tr><td><code>"hold": "item"</code></td><td>hold it like a normal item, good for swords; without it the figure stands in the fist</td></tr>
+<tr><td><code>"name": "Fox"</code></td><td>the model is only shown if the item was given this name on an anvil</td></tr>
+<tr><td><code>"model_mid"</code>, <code>"model_low"</code></td><td>simpler files for weak computers, for example <code>"model_low": "fox_low.glb"</code></td></tr>
+<tr><td><code>"animation_files"</code></td><td>more <code>.glb</code> files with animations for the same bones: <code>["dance.glb"]</code></td></tr>
+<tr><td><code>"shader_color"</code></td><td>colours with shaders, 1 means "as in the file": <code>{"brightness": 0.9, "color": 1.2, "skin": 2.5}</code></td></tr>
+<tr><td><code>"display"</code></td><td>position and size</td></tr>
+</table></div>
+<p class="note">The position is easier to set in the game, on the "Position" tab. The mod saves a copy of the profile in <code>liveitems/profiles</code>. Copy the <code>"display"</code> part from there to your pack.</p>
+
+<h2 id="blender">Saving a model from Blender</h2>
+<ol>
+<li>The model should stand upright and look at you in the front view (numpad 1). The size does not matter: the mod makes it one block high.</li>
+<li>Connect the picture of the material to Base Color of the Principled BSDF node. Roughness and normal maps are not shown.</li>
+<li>Select the model and its armature, then File → Export → glTF 2.0.</li>
+<li>Format: <b>glTF Binary (.glb)</b>. The pictures end up inside the file.</li>
+<li>Include: switch on Selected Objects.</li>
+<li>Compression must be <b>off</b>.</li>
+<li>Animation → Mode: <b>NLA Tracks</b>, if there are animations.</li>
+</ol>
+<p>Fewer triangles are better: up to 25 thousand is fine, weak computers notice more than 50 thousand. The Decimate modifier reduces them.</p>
+
+<h2 id="animations">Animations</h2>
+<h3>In Blender</h3>
+<ol>
+<li>Animate the armature in the Action Editor.</li>
+<li>Press <b>Push Down</b>: the movement becomes a track in the NLA Editor.</li>
+<li>Give the track a simple name such as <code>wave</code>. This is the name the mod sees.</li>
+<li>Repeat for the other movements, then save the model as <code>.glb</code>.</li>
+</ol>
+<h3>In the settings of the model</h3>
+<pre><code>"animations": {
+  "idle": "idle",
+  "use": "*",
+  "swing": { "clip": "wave", "speed": 1.5 }
+}</code></pre>
+<div class="wide"><table>
+<tr><th>Event</th><th>When</th></tr>
+<tr><td><code>idle</code></td><td>nothing happens, repeats</td></tr>
+<tr><td><code>equip</code></td><td>the item was taken in hand</td></tr>
+<tr><td><code>use</code></td><td>right mouse button</td></tr>
+<tr><td><code>swing</code></td><td>attack</td></tr>
+<tr><td><code>hurt</code></td><td>the player was hurt</td></tr>
+<tr><td><code>totem_pop</code></td><td>the totem saved the player</td></tr>
+</table></div>
+<p>A star <code>"*"</code> instead of a name means "a random one each time, except idle". <code>speed</code>: 2 is twice as fast, 0.5 half as fast.</p>
+
+<h2 id="physics">Physics: tail, hair, skirt</h2>
+<p>Physics moves bones of the model while you walk and turn. You do not have to animate them. The tail, hair or skirt only needs <b>bones of its own</b>: a chain of several bones, each growing from the one before.</p>
+
+<h3>Step 1. Let the mod decide</h3>
+<pre><code>"physics": "auto"</code></pre>
+<p>The mod looks for words such as <code>tail</code>, <code>hair</code>, <code>skirt</code>, <code>cape</code>, <code>ribbon</code> and <code>ear</code> in the names of bones. Call your bones <code>Tail_1</code>, <code>Tail_2</code> and it just works.</p>
+
+<h3>Step 2. Write your own rules if you want something else</h3>
+<pre><code>"physics": {
+  "Tail_1": "tail",
+  "Hair*": "hair",
+  "Skirt*": { "type": "cloth", "softness": 0.7 }
+}</code></pre>
+<p>Left is the name of a bone, right the type. Bones growing from the named one come alive with it, so the first one is enough. A star stands for any letters: <code>Hair*</code> means <code>Hair_L</code> as well as <code>Hair_Back</code>.</p>
+<p class="note">You do not know the names? In the game: "Profiles", "Held item", button <b>"Model bones"</b>. It opens a list of all bones and animations, and a ready <code>"physics"</code> part to copy and change.</p>
+
+<div class="wide"><table>
+<tr><th>Type</th><th>For</th></tr>
+<tr><td><code>tail</code></td><td>a tail: keeps its shape and follows the body softly</td></tr>
+<tr><td><code>hair</code></td><td>hair: keeps the hairstyle and sways a little</td></tr>
+<tr><td><code>braid</code></td><td>a braid or a long ponytail: hangs down</td></tr>
+<tr><td><code>cloth</code></td><td>skirt, cape, cloak: neighbouring strips stay together and keep out of the legs</td></tr>
+<tr><td><code>ribbon</code></td><td>ribbons, tassels, earrings: hang freely</td></tr>
+<tr><td><code>ears</code></td><td>ears: springy, tremble a little</td></tr>
+<tr><td><code>off</code></td><td>leave this bone alone</td></tr>
+</table></div>
+
+<h3>Fine tuning (all optional)</h3>
+<div class="wide"><table>
+<tr><th>Line</th><th>What it does</th></tr>
+<tr><td><code>"softness": 0.5</code></td><td>from 0 (almost stiff) to 1 (very soft), normally 0.5</td></tr>
+<tr><td><code>"hang": true</code></td><td><code>true</code>: hangs down; <code>false</code>: remembers the shape you modelled</td></tr>
+<tr><td><code>"collide": false</code></td><td>is not pushed away by the body; helps when a part gets stuck</td></tr>
+</table></div>
+<p>Auto and your own rules can be mixed. Here the mod decides everything but leaves the fringe alone:</p>
+<pre><code>"physics": {
+  "auto": true,
+  "Hair_Front*": "off"
+}</code></pre>
+<p class="soft">For experts: exact values for every bone can be given in a file <code>fox.physics.json</code> next to the model. It is only used when the settings have no <code>"physics"</code> line.</p>
+
+<h2 id="trouble">Something does not work</h2>
+<p>If the mod could not read a file, it says so in red in the menu: "Profiles", "Packs". Details are in <code>logs/latest.log</code>.</p>
+<div class="wide"><table>
+<tr><th>What you see</th><th>What to do</th></tr>
+<tr><td>A red line with <code>.json</code> and the word line</td><td>a typo near that line, usually a missing comma or quotation mark</td></tr>
+<tr><td>export without compression</td><td>save the model from Blender again with Compression off</td></tr>
+<tr><td>The pack is loaded but the item looks normal</td><td>switch the model on with its button below the pack: "Profiles", "Packs"</td></tr>
+<tr><td>The model is white</td><td>the picture is not connected to Base Color</td></tr>
+<tr><td>Skin is too pale with shaders</td><td>"Quality" tab, colour sliders at the bottom: every model has its own</td></tr>
+<tr><td>No animations</td><td>Push Down was not pressed in Blender, or the export mode was not NLA Tracks</td></tr>
+<tr><td>Hair does not move</td><td>look at "Model bones": does the hair have bones of its own? Also check the "Quality" tab: "Economy" has no live physics</td></tr>
+<tr><td>The whole head or tail swings at once</td><td>the rule is on a bone that is too important, name the next one</td></tr>
+<tr><td>Too loose</td><td>lower <code>softness</code></td></tr>
+<tr><td>The model looks the wrong way</td><td>"Position" tab, "Turn"</td></tr>
+</table></div>
+
+<h2 id="share">Sharing</h2>
+<p>Zip the folder of the pack and send it. The other player unpacks it into <code>liveitems/packs</code> or drops the folder on the game window. Packs cannot run code, they only contain models and settings.</p>
+<p class="note">Only share what you made yourself or have permission for. Many authors of game and anime models forbid uploading them again; it says so in a file next to the model.</p>
+</main></body></html>

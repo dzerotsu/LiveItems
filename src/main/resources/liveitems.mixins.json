@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.liveitems.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["GameRendererMixin", "HumanoidModelMixin", "ItemRendererMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

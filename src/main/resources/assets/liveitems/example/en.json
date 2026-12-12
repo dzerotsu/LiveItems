@@ -1,0 +1,26 @@
+{
+  // Text after two slashes is a comment, the mod skips it.
+  // Changed and saved the file? In the game: H, tab "Profiles", button "Refresh".
+
+  "title": "Wisp",               // name in the menu
+  "item": "minecraft:stick",     // the item that becomes the model
+  "model": "wisp.glb",           // the model file next to this one
+  "gui": "model",                // show the model in the inventory too
+
+  // When to play which animation. Left: the event, right: the name of an animation in the model.
+  // This model has idle, wave, spin and shock. A star "*" means a random one.
+  "animations": {
+    "idle": "idle",              // just standing
+    "equip": "wave",             // taken in hand
+    "use": "*",                  // right click
+    "swing": { "clip": "spin", "speed": 1.4 },   // attack, 1.4 times as fast
+    "hurt": "shock"              // the player was hurt
+  },
+
+  // What moves by itself. Left: the name of a bone, right: tail, hair, braid, cloth, ribbon or ears.
+  // Everything attached to that bone comes alive too.
+  // Try another softness: 0 is stiff, 1 is very soft.
+  "physics": {
+    "tassel0": { "type": "ribbon", "softness": 0.5 }
+  }
+}
