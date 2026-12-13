@@ -1,6 +1,6 @@
 # LiveItems
 
-[English](README.md)
+[English](README.md) · **[Гайд со скриншотами](docs/guide_ru.md)**
 
 Клиентский мод для NeoForge: вместо предметов показывает анимированные 3D-модели (GLB) из своих паков.
 

@@ -1,6 +1,6 @@
 # LiveItems
 
-[По-русски](README_ru.md)
+[По-русски](README_ru.md) · **[Guide with screenshots](docs/guide.md)**
 
 A client-side mod for **NeoForge** that shows animated 3D models (GLB) in place of items: in your hand, in the inventory, on the ground and in item frames. Hair, cloth and tails move by themselves.
 
@@ -35,7 +35,7 @@ Shaders on 26.2: Iris 1.11.4 needs Sodium 0.9.2, the game does not start with So
 The mod comes with one small example model, the Wisp. Character models are not included.
 
 ## Make your own pack
-Press **H** → "Profiles" → "Packs" → **"Guide"** for step-by-step instructions, and **"Create example"** for a small pack in which every line is explained.
+Press **H** → "Profiles" → "Packs" → **"Guide"** for step-by-step instructions, and **"Create example"** for a small pack in which every line is explained. The same with screenshots, Blender and scripts: [the guide](docs/guide.md).
 
 ```
 liveitems/packs/my_pack/
