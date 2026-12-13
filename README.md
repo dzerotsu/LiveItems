@@ -35,6 +35,8 @@ Shaders on 26.2: Iris 1.11.4 needs Sodium 0.9.2, the game does not start with So
 The mod comes with one small example model, the Wisp. Character models are not included.
 
 ## Make your own pack
+**The easy way:** give your model and [our instructions](ai/liveitems-pack/SKILL.md) to an AI assistant, it makes the pack for you. [How to do it](docs/guide.md#let-an-ai-make-the-pack)
+
 Press **H** → "Profiles" → "Packs" → **"Guide"** for step-by-step instructions, and **"Create example"** for a small pack in which every line is explained. The same with screenshots, Blender and scripts: [the guide](docs/guide.md).
 
 ```

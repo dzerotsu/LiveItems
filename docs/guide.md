@@ -6,7 +6,7 @@
 
 **Just playing:** [Installation](#installation) · [Add a pack](#add-a-pack) · [Add a single model](#add-a-single-model) · [The menu and every setting](#the-menu-and-every-setting) · [Weak computers and shaders](#weak-computers-and-shaders)
 
-**Making your own:** [Take the example apart](#take-the-example-apart) · [A pack from scratch](#a-pack-from-scratch) · [A model from Blender](#a-model-from-blender) · [Animations](#animations) · [Physics](#physics) · [Scripts](#scripts) · [Something does not work](#something-does-not-work) · [Sharing](#sharing)
+**Making your own:** [Let an AI make the pack](#let-an-ai-make-the-pack) · [Take the example apart](#take-the-example-apart) · [A pack from scratch](#a-pack-from-scratch) · [A model from Blender](#a-model-from-blender) · [Animations](#animations) · [Physics](#physics) · [Scripts](#scripts) · [Something does not work](#something-does-not-work) · [Sharing](#sharing)
 
 > The characters in the screenshots are only a demonstration. They are not part of the mod and cannot be downloaded here. The mod comes with the Wisp, the little blue one in a hat. [Model authors](#authors-of-the-models-in-the-screenshots)
 
@@ -149,6 +149,27 @@ The medium and simplified models only work if the author of the pack included th
 
 No programming needed. A pack is a folder with a model and a text file.
 
+## Let an AI make the pack
+
+Do not want to write files? Give the model to an AI assistant (Claude, ChatGPT or another one that accepts files) together with our instructions for it. It checks the model, turns it upright if needed, writes the files and gives you a finished pack.
+
+1. Download the instructions: open [SKILL.md](../ai/liveitems-pack/SKILL.md) and press the download button at the top right.
+2. Start a new chat, attach `SKILL.md` and your `.glb` model.
+3. Send this text, with your own item:
+
+```
+Read the attached SKILL.md and follow it. Make a LiveItems pack from my model.
+Item to replace: diamond sword. Give me the finished pack as a zip.
+```
+
+4. Unpack the zip, put the folder into `liveitems/packs`, then in the game: **H** → "Profiles" → "Packs" → "Refresh" → "Load".
+
+![A sword made this way](images/guide/sword.jpg)
+
+- **Claude:** you can add the instructions as a skill once and not attach them again. Upload [liveitems-pack.zip](../ai/liveitems-pack.zip) in the settings under Skills. For Claude Code put the folder `liveitems-pack` into `.claude/skills` in your user folder.
+- The AI needs to be able to run code to check and repair the model. Without that it can still write the settings.
+- It does not see the game. If the model sits a little wrong, move it on the "Position" tab.
+- Animations have to be in the model already, see [Animations](#animations).
 ## Take the example apart
 
 1. **H** → "Profiles" → "Packs" → "Create example", then "Load".
