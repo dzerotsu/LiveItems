@@ -400,7 +400,6 @@ How to run them:
 |---|---|
 | [tools/make_wisp.py](../tools/make_wisp.py) | makes the whole Wisp: mesh, bones, animations, export. A good sample |
 | [tools/pmx_to_glb.py](../tools/pmx_to_glb.py) | converts PMX and VMD (MikuMikuDance) to `.glb`. Needs the `mmd_tools` add-on, sample settings are in [tools/example.json](../tools/example.json) |
-| [tools/lab.ps1](../tools/lab.ps1) | a window to play with cloth physics without the game |
 
 More in the [Russian README](../README_ru.md#pmx--vmd---glb).
 

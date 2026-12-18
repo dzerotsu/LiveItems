@@ -120,13 +120,9 @@ blender --background --python tools/pmx_to_glb.py -- tools/example.json
 Коллайдеры тела и толщина прядей подгоняются по самой модели (`tools/springs.py`, `fit`). Запись анимаций считает тот же код, что и живая физика в игре (`tools/BakePhysics.java`), поэтому перед конвертацией мод нужно один раз собрать.
 
 ## Разработка
-- `tools/lab.ps1`: окно-симулятор одежды, слева прежний вариант, справа одежда из мода с ползунками.
-- `tools/RestCheck.java`: проверяет, успокаивается ли ткань у лежащей фигурки (известная проблема: может трястись).
-- `tools/PhysicsCheck.java`: считает пересечения ткани, волос и тела и дрожь по всем анимациям.
-- `tools/example.json`: пример настроек конвертера (`tools/convert.ps1 tools/example.json`).
+- `tools/example.json`: пример настроек конвертера.
 - Инструментам нужны `gson-2.10.1.jar` и `joml-1.10.5.jar` из Maven Central в `tools/lib` и JDK 21 в `tools/jdk21`.
 - `tools/make_wisp.py`: создаёт «Огонька», встроенный профиль мода.
-- `tools/shots.ps1`: запускает игру и сам делает скриншоты в `run/screenshots`.
 - Сборка: `JAVA_HOME` = `tools/jdk21`, затем `gradlew build`.
 
 ## Откуда приёмы физики волос и ткани

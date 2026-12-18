@@ -400,7 +400,6 @@ liveitems/packs/my_pack/
 |---|---|
 | [tools/make_wisp.py](../tools/make_wisp.py) | создаёт Огонька целиком: модель, кости, анимации, экспорт. Хороший образец |
 | [tools/pmx_to_glb.py](../tools/pmx_to_glb.py) | переводит PMX и VMD (MikuMikuDance) в `.glb`. Нужен аддон `mmd_tools`, пример настроек в [tools/example.json](../tools/example.json) |
-| [tools/lab.ps1](../tools/lab.ps1) | окно, где можно крутить физику ткани без игры |
 
 Подробности в [README](../README_ru.md#pmx--vmd---glb).
 
