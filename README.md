@@ -53,7 +53,7 @@ Please share only models you made yourself or may redistribute.
 - Other players do not see your right-click animation.
 
 ## Building
-JDK 21, then `gradlew build`. The jar appears in `build/libs`. Converter and test tools are described in the [Russian README](README_ru.md).
+JDK 21, then `gradlew build`. The jar appears in `build/libs`. The model converter is described in the [Russian README](README_ru.md).
 
 ## License
 [MIT](LICENSE), including the Wisp model. Models in other people's packs have their own terms.
